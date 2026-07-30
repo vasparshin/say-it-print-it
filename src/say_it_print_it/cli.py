@@ -1,0 +1,81 @@
+"""Command line entry point.
+
+    say-it-print-it "a 2x4 lego brick"
+    say-it-print-it "a bracket for a 608 bearing" --expect 40x40x10
+    say-it-print-it "..." --json          # for CI; exit code 1 on any failure
+
+Exit code is 1 if the generated part fails assay, so this drops straight
+into CI without a wrapper -- same convention as kcl-assay's own CLI.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import tempfile
+
+from .pipeline import generate_and_verify
+
+
+def _parse_size(text: str) -> tuple[float, float, float]:
+    parts = text.lower().replace("*", "x").split("x")
+    if len(parts) != 3:
+        raise argparse.ArgumentTypeError(
+            f"expected three dimensions like 160x160x14, got {text!r}"
+        )
+    return tuple(float(p) for p in parts)  # type: ignore[return-value]
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="say-it-print-it",
+        description="Describe a part, get back geometry that has been measured, not trusted.",
+    )
+    ap.add_argument("prompt", nargs="+", help="natural-language description of the part")
+    ap.add_argument(
+        "--expect",
+        type=_parse_size,
+        metavar="XxYxZ",
+        help="overall size the part is supposed to be, in mm",
+    )
+    ap.add_argument(
+        "--extrusion",
+        type=float,
+        default=0.42,
+        metavar="MM",
+        help="nozzle extrusion width; features thinner than this cannot print "
+        "(default: %(default)s)",
+    )
+    ap.add_argument(
+        "--outdir",
+        metavar="DIR",
+        help="where to write the generated STEP/KCL (default: a temp directory)",
+    )
+    ap.add_argument(
+        "--json", action="store_true", help="emit machine-readable findings"
+    )
+    args = ap.parse_args(argv)
+
+    prompt = " ".join(args.prompt)
+    workdir = args.outdir or tempfile.mkdtemp(prefix="say-it-print-it-")
+
+    result = generate_and_verify(
+        prompt,
+        workdir=workdir,
+        expected_bbox=args.expect,
+        extrusion_width=args.extrusion,
+    )
+
+    if args.json:
+        print(result.report.to_json())
+    else:
+        print(f"generated: {result.part.step_path}")
+        if result.part.kcl_path:
+            print(f"kcl:       {result.part.kcl_path}")
+        print(result.report.to_text())
+
+    return 1 if result.report.failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -77,13 +77,54 @@ its absence.
   **refuses to send** on mismatch. Reads nozzle diameters *from the machine*,
   because the one time that was hardcoded it was hardcoded backwards.
 
+## Install
+
+```bash
+pip install -e .
+```
+
+## Use
+
+```bash
+say-it-print-it "a bracket for a 608 bearing"
+say-it-print-it "a 2x4 lego brick" --expect 32x16x9.6
+say-it-print-it "..." --json          # for CI; exit code 1 on any failure
+```
+
+As a library:
+
+```python
+from say_it_print_it import generate_and_verify
+
+result = generate_and_verify(
+    "a bracket for a 608 bearing",
+    workdir="/tmp/my-part",
+    expected_bbox=(40, 40, 10),
+)
+print(result.report.to_text())
+if result.ok:
+    print("printable:", result.part.step_path)
+```
+
 ## Status
 
-Early. The stages all exist and have been proven individually against real
-hardware — a Bambu H2D, sliced headlessly, uploaded over FTPS with integrity
-verification, started over MQTT. This repository is where they become one
-installable thing that works against *your* printer and *your* Zoo key rather
-than ours.
+Generation and verification are wired together and working: `zoo ml
+text-to-cad export` produces a real STEP (and, where the API supports it,
+the editable KCL alongside it) from a natural-language prompt, and every
+generated part runs through the exact same assay battery
+[kcl-assay](https://github.com/vasparshin/kcl-assay) uses on hand-written
+parts — so "the API returned a file" and "the file is something you can
+print" are checked as two different claims, not one. 6 tests passing (3
+against a faked `zoo` CLI so the suite doesn't need network access, 4 in
+kcl-assay's own suite that this project depends on).
+
+Slicing, toolpath review, and the pre-flight/printer-send stages all exist
+and have been proven individually against real hardware — a Bambu H2D,
+sliced headlessly, uploaded over FTPS with integrity verification, started
+over MQTT — but as scripts in the forge project this was built from, not
+yet wired into this installable package. That is the honest gap: the two
+stages Zoo's own APIs do are real and tested here; the stages after them
+are proven elsewhere and still need porting in.
 
 ## Licence
 
