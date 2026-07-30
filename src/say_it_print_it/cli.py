@@ -67,12 +67,20 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     if args.json:
-        print(result.report.to_json())
+        import json
+
+        payload = json.loads(result.report.to_json())
+        if result.orientation:
+            payload["orientation"] = result.orientation.as_dict()
+        print(json.dumps(payload, indent=2))
     else:
         print(f"generated: {result.part.step_path}")
         if result.part.kcl_path:
             print(f"kcl:       {result.part.kcl_path}")
         print(result.report.to_text())
+        if result.orientation:
+            print("\nWhich way up:\n")
+            print(result.orientation.to_text())
 
     return 1 if result.report.failed else 0
 

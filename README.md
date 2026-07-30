@@ -129,3 +129,40 @@ are proven elsewhere and still need porting in.
 ## Licence
 
 MIT.
+
+## Which way up
+
+Generation and verification answer "is this geometry right". They do not
+answer "will this survive the printer", and on 2026-07-30 three parts in one
+afternoon proved the gap is real: a bearing wheel, a retaining cap and an
+idler all generated correctly, assayed clean, sliced without complaint, and
+were about to print upside down. One would have bridged a 22mm bearing pocket
+over open air — ruining the exact surface the bearing presses against. All
+three were caught by a human looking at a preview, which is not a process.
+
+So orientation is now a measured stage, not a judgement:
+
+```python
+from say_it_print_it.orient import advise
+
+advice = advise("part.stl")
+print(advice.to_text())
+if advice.needs_reorienting:
+    ...
+```
+
+It reports the downward-facing area steeper than 45° for six candidate
+orientations, excluding two things that would otherwise make the number
+useless — the part's own base (entirely downward-facing, and resting on the
+plate) and shallow self-supporting slopes.
+
+It does **not** judge bridging. A flat roof over a void reads as a 90°
+overhang, which is the honest answer: whether a slicer can bridge it depends
+on the span and on settings this package cannot see. A large flat-roof number
+means *look at this*, not *this fails*.
+
+Validated against parts with known outcomes: it independently recommends
+flipping the wheel, the cap and the idler — the three that were wrong — and
+leaves the bracket and the knob as generated, which are the two that printed
+cleanly.
+

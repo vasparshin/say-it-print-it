@@ -12,13 +12,19 @@ speech/text -> Zoo Agent API -> KCL -> Zoo File Format API -> mesh
                                                                 |
                                                            printer
 
-This module owns the first two boxes after generation. It deliberately
-does not slice or send to a printer -- those stages already exist and are
-proven against real hardware (see forge's tools/slice.sh and
-tools/preflight.py), but wiring them into an installable package that
-works against *your* printer and *your* Zoo key, not just the ones this was
-built against, is still open. Generation and verification are the two
-stages this package can honestly claim work end to end right now.
+This module owns generation, verification, and the orientation decision.
+It deliberately does not slice or send to a printer -- those stages exist
+and are proven against real hardware (see forge's tools/slice_h2d.sh and
+tools/preflight.py), but wiring them into an installable package that works
+against *your* printer and *your* Zoo key is still open.
+
+Orientation earned its place here on 2026-07-30. Three parts in one
+afternoon generated correctly, assayed clean, sliced happily, and were about
+to print upside down -- one of them would have bridged a 22mm bearing pocket
+over open air, ruining the exact surface the bearing presses on. All three
+were caught by a human looking at a preview. That is the same class of
+failure this project exists to attack, one stage further down: valid
+geometry, valid file, wrong setup, nothing measuring it.
 """
 
 from __future__ import annotations
@@ -30,12 +36,14 @@ from kcl_assay.findings import Report
 from kcl_assay.verify import Insertion, assay
 
 from .generate import GeneratedPart, ZooCliError, generate
+from .orient import OrientationAdvice, advise_step
 
 
 @dataclass
 class GenerateResult:
     part: GeneratedPart
     report: Report
+    orientation: OrientationAdvice | None = None
 
     @property
     def ok(self) -> bool:
@@ -50,6 +58,7 @@ def generate_and_verify(
     expected_bbox: tuple[float, float, float] | None = None,
     extrusion_width: float = 0.42,
     insertions: list[Insertion] | None = None,
+    check_orientation: bool = True,
 ) -> GenerateResult:
     """Describe a part, get back geometry that has been measured, not trusted.
 
@@ -65,7 +74,17 @@ def generate_and_verify(
         extrusion_width=extrusion_width,
         insertions=insertions,
     )
-    return GenerateResult(part=part, report=report)
+    orientation = None
+    if check_orientation:
+        # Never fatal: a part that cannot be tessellated has already failed
+        # the assay above for a better-stated reason, and losing the whole
+        # result over an orientation hint would be the wrong trade.
+        try:
+            orientation = advise_step(part.step_path)
+        except Exception:
+            orientation = None
+
+    return GenerateResult(part=part, report=report, orientation=orientation)
 
 
 __all__ = ["generate_and_verify", "GenerateResult", "ZooCliError"]
