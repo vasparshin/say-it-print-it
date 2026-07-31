@@ -13,6 +13,12 @@ dev = ["pytest>=8"]
 [project.scripts]
 say-it-print-it = "say_it_print_it.cli:main"
 
+[tool.hatch.metadata]
+# kcl-assay is a direct git reference (it is the verification stage, and it
+# is not on PyPI). Hatchling refuses direct references unless told to allow
+# them, so without this `pip install -e .` fails outright.
+allow-direct-references = true
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

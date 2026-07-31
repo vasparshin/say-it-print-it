@@ -70,8 +70,13 @@ its absence.
   one extrusion width. Separates a 2° draft that prints from a 2° lead-in the
   slicer silently drops.
 - **`soundness.mesh_agreement`** — cross-checks the B-rep against a
-  tessellation of itself. Found a STEP importer inflating a 160mm part to
-  164.6mm.
+  tessellation of itself. Found a STEP round trip silently *filling* pockets
+  that break the part's outer surface: 28 of 77 on the wheel this project was
+  built around, with the face count unchanged and both shapes valid.
+  [Written up in full](https://github.com/vasparshin/kcl-assay/blob/main/docs/findings/step-round-trip-loses-pockets.md),
+  including a correction to my own first diagnosis, which blamed the importer
+  for inflating a 160mm part to 164.6mm. It doesn't — that reading was a
+  bounding-box artifact present before anything was written.
 - **orientation** — the placed part, not the part in its own coordinate frame.
 - **pre-flight** — reads the gcode's requirements, reads live telemetry, and
   **refuses to send** on mismatch. Reads nozzle diameters *from the machine*,
@@ -90,6 +95,36 @@ say-it-print-it "a bracket for a 608 bearing"
 say-it-print-it "a 2x4 lego brick" --expect 32x16x9.6
 say-it-print-it "..." --json          # for CI; exit code 1 on any failure
 ```
+
+And the last gate before a heated machine:
+
+```bash
+export BAMBU_PRINTER_IP=... BAMBU_PRINTER_ACCESS_CODE=... BAMBU_PRINTER_SERIAL=...
+say-it-print-it preflight sliced.gcode      # exit 1, and nothing sent, on any blocker
+```
+
+```
+PRE-FLIGHT
+  ok     no job in progress: state IDLE
+  ok     no active error: print_error 0
+  ok     storage present: sdcard True
+  ok     printer model: file targets 'Bambu Lab H2D'
+  ok     nozzle diameter: file wants 0.6,0.6, printer reports active 0.6
+  ok     nozzles read from the printer: T0=left 0.6mm, T1=right 0.4mm
+  BLOCK  extruder matches its nozzle: T1 is the right 0.4mm nozzle but the
+         file is sliced for [0.6]mm
+  ?      build plate: file wants 'Textured PEI Plate'; the printer does not
+         report which sheet is fitted, so this needs your eyes
+
+REFUSED — 1 blocker(s). Nothing sent.
+```
+
+Three states, not two: `ok`, `BLOCK`, and `?` for what the machine cannot
+answer. A check that cannot be determined must not be allowed to look like
+one that passed. The build plate is the honest example — `plate_id` is the
+plate index inside the 3MF, not which sheet is clipped to the bed — so it
+reports unknown and never blocks, because a check that can never pass would
+only train you to override it.
 
 As a library:
 
@@ -118,13 +153,21 @@ print" are checked as two different claims, not one. 6 tests passing (3
 against a faked `zoo` CLI so the suite doesn't need network access, 4 in
 kcl-assay's own suite that this project depends on).
 
-Slicing, toolpath review, and the pre-flight/printer-send stages all exist
-and have been proven individually against real hardware — a Bambu H2D,
-sliced headlessly, uploaded over FTPS with integrity verification, started
-over MQTT — but as scripts in the forge project this was built from, not
-yet wired into this installable package. That is the honest gap: the two
-stages Zoo's own APIs do are real and tested here; the stages after them
-are proven elsewhere and still need porting in.
+**Pre-flight is now in the package too** (`say_it_print_it.preflight`), and
+porting it improved it. In the project it came from, the gate could only be
+exercised by pointing it at a printer, so its rules were never tested — the
+mismatch that actually cancelled a print was an anecdote in a comment. Here
+the file-reading, the decision-making and the network are three separate
+things: `requirements()` reads gcode, `check()` is pure, and
+`fetch_telemetry()` is the only part that needs a machine. Every rule is now
+tested against fabricated telemetry, starting with that cancelled print. 22
+tests passing.
+
+The remaining gap, stated plainly: slicing, toolpath review, FTPS upload with
+integrity verification, and the MQTT start command all exist and are proven
+against a real Bambu H2D, but still live as scripts in the forge project this
+came from rather than in this package. Pre-flight was ported first on purpose
+— it is the stage with a veto.
 
 ## Licence
 
