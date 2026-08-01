@@ -5,7 +5,15 @@ description = "Describe a part, get a verified file your printer can actually ru
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-dependencies = ["kcl-assay @ git+https://github.com/vasparshin/kcl-assay.git"]
+dependencies = [
+    "kcl-assay @ git+https://github.com/vasparshin/kcl-assay.git",
+    # preflight's fetch_telemetry needs MQTT and orient needs trimesh; both
+    # imports are deferred into the call path, so the offline test suite
+    # never exercised them and both went undeclared until the first real
+    # runs failed on import (2026-08-01, found while filming the demo).
+    "paho-mqtt>=2",
+    "trimesh>=4",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

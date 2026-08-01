@@ -1,0 +1,12 @@
+PRE-FLIGHT
+  BLOCK  no job in progress: state RUNNING — a print is already underway
+  ok     no active error: print_error 0
+  ok     storage present: sdcard True — upload has nowhere to land without it
+  ok     printer model: file targets 'Bambu Lab H2D'
+  ok     nozzle diameter: file wants 0.6,0.6, printer reports active 0.6 (HS01)
+  ok     nozzles read from the printer: T0=left 0.6mm, T1=right 0.6mm
+  ok     extruder matches its nozzle: T0=left 0.6mm, sliced for [0.6]mm (filament_map 2,1)
+  ok     filament available: file wants ['PETG'], printer has ['PETG']
+  ?      build plate: file wants 'Textured PEI Plate'; the printer does not report which sheet is fitted, so this needs your eyes
+
+REFUSED — 1 blocker(s). Nothing sent.

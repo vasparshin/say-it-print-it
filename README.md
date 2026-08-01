@@ -2,6 +2,20 @@
 
 **Describe a part out loud. Get a file your printer can actually run.**
 
+## One-minute demo
+
+[`demo/say-it-print-it-demo.mp4`](demo/say-it-print-it-demo.mp4) — every
+frame is a real capture: a live generation run against Zoo's text-to-cad
+API, the assay report on the part it returned, the orientation table for
+the winder wheel this project was built around, and the pre-flight gate
+refusing a printer that genuinely was mid-print at capture time.
+
+Filming it found two real bugs: `paho-mqtt` and `trimesh` were undeclared
+dependencies. Both imports are deferred into exactly the code paths the
+offline test suite fakes (telemetry, meshing), so 22 passing tests never
+noticed. Fixed in `pyproject.toml`, and recorded here rather than buried,
+since being caught by your own thesis is the honest kind of evidence.
+
 Built for the [Zoo API Makeathon](https://zoo.dev/events/api-makeathon), 2026.
 Companion to [kcl-assay](https://github.com/vasparshin/kcl-assay), which does
 the verification stage.

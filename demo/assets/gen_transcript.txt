@@ -1,0 +1,31 @@
+generated: /tmp/say-it-print-it-zphz6gwc/source.step
+kcl:       /tmp/say-it-print-it-zphz6gwc/a_wall_bracket_for_a_608_bearing.kcl
+kcl-assay: /tmp/say-it-print-it-zphz6gwc/source.step
+ok    solid.count: One connected solid.
+      measured: 1 solid
+ok    solid.volume: Positive volume.
+      measured: 42241.0mm^3 (42.24cm^3)
+ok    soundness.mesh_agreement: The solid and its tessellation agree.
+      measured: B-rep 42241.0mm^3 against mesh 42237.2mm^3, 0.01% apart
+ok    dimension.bbox: Overall size.
+      measured: 72.00 x 86.00 x 19.00 mm
+ok    manufacture.min_feature: No features below one extrusion width.
+      measured: narrowest face comfortably over 0.42mm
+ok    manufacture.taper_depth: Every taper is deep enough to survive slicing.
+      measured: no taper under 0.42mm of diametral change
+ok    manufacture.overhang: Self-supporting at 45 degrees.
+      measured: no downward faces past the limit
+
+0 failed, 0 warnings, 7 passed
+
+Which way up:
+
+  orientation                  overhang  bed contact   height
+  as generated                      0mm2       5984mm2    19.0mm  <-- best
+  flipped 180 about X            5237mm2        747mm2    19.0mm
+  on its side, +90 about X        737mm2        360mm2    86.0mm
+  on its side, -90 about X        737mm2        360mm2    86.0mm
+  on its side, +90 about Y        745mm2        430mm2    72.0mm
+  on its side, -90 about Y        745mm2        430mm2    72.0mm
+
+Print as generated.
