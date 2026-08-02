@@ -1,4 +1,4 @@
-# say-it-print-it — 1 minute demo script
+# text-to-3d-print — 1 minute demo script
 
 Target: ~60 seconds, ~150 words at a measured pace. The premise lands in the
 first ten seconds; every claim on screen is a real capture, nothing mocked.
@@ -16,7 +16,7 @@ first ten seconds; every claim on screen is a real capture, nothing mocked.
 > upside down and said forty-seven layers. The printer accepted a job aimed
 > at the wrong nozzle and said running.
 >
-> say-it-print-it is that lesson as a pipeline. Zoo's text-to-CAD API
+> text-to-3d-print is that lesson as a pipeline. Zoo's text-to-CAD API
 > generates the part. Every result runs the same assay battery as
 > hand-written CAD. Orientation is measured, not judged. And a pre-flight
 > gate reads the machine itself — tonight it refused this job because the

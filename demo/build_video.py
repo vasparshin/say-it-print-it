@@ -1,4 +1,4 @@
-"""Assemble the one-minute say-it-print-it demo from real artifacts.
+"""Assemble the one-minute text-to-3d-print demo from real artifacts.
 
 Nothing on screen is mocked: the opening photo is the actual printed
 bead-chain winder on the wall, the generation transcript is a verbatim
@@ -120,7 +120,7 @@ def line_colour(line: str) -> tuple[tuple[int, int, int], bool]:
 
 def terminal_panel(lines: list[str], reveal_chars: int | None = None,
                    scroll: float = 0.0, highlight: tuple[int, int] | None = None,
-                   title: str = "say-it-print-it") -> Image.Image:
+                   title: str = "text-to-3d-print") -> Image.Image:
     panel_w, panel_h = 1640, 830
     panel = Image.new("RGB", (panel_w, panel_h), TERM_BG)
     d = ImageDraw.Draw(panel)
@@ -341,7 +341,7 @@ def main() -> int:
         if n % 300 == 0:
             print(f"  {n}/{total} frames", flush=True)
 
-    out = HERE / "say-it-print-it-demo.mp4"
+    out = HERE / "text-to-3d-print-demo.mp4"
     subprocess.run([
         ffmpeg, "-y",
         "-framerate", str(FPS), "-i", str(BUILD / "f%05d.png"),

@@ -1,10 +1,12 @@
-# say-it-print-it
+# text-to-3d-print
+
+`say-it-print-it` is the command this project installs.
 
 **Describe a part out loud. Get a file your printer can actually run.**
 
 ## One-minute demo
 
-[`demo/say-it-print-it-demo.mp4`](demo/say-it-print-it-demo.mp4) — every
+[`demo/text-to-3d-print-demo.mp4`](demo/text-to-3d-print-demo.mp4) — every
 frame is a real capture: a live generation run against Zoo's text-to-cad
 API, the assay report on the part it returned, the orientation table for
 the winder wheel this project was built around, and the pre-flight gate
