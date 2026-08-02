@@ -3,7 +3,8 @@
     say-it-print-it "a 2x4 lego brick"
     say-it-print-it "a bracket for a 608 bearing" --expect 40x40x10
     say-it-print-it "..." --json          # for CI; exit code 1 on any failure
-    say-it-print-it preflight sliced.gcode
+    text-to-3d-print preflight sliced.gcode
+    text-to-3d-print orient part.stl
 
 `preflight` is the last gate before a heated machine: it reads what the
 sliced file requires, reads live telemetry from the printer, and exits 1
@@ -34,7 +35,7 @@ def _parse_size(text: str) -> tuple[float, float, float]:
 
 def _preflight_main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(
-        prog="say-it-print-it preflight",
+        prog="text-to-3d-print preflight",
         description="Refuse to start a print whose requirements do not match the machine.",
     )
     ap.add_argument("gcode", help="the sliced file that would be sent")
@@ -44,20 +45,44 @@ def _preflight_main(argv: list[str]) -> int:
     try:
         pf = run_preflight(args.gcode)
     except FileNotFoundError:
-        print(f"say-it-print-it preflight: no such file: {args.gcode}", file=sys.stderr)
+        print(f"text-to-3d-print preflight: no such file: {args.gcode}", file=sys.stderr)
         return 2
     except RuntimeError as exc:
-        print(f"say-it-print-it preflight: {exc}", file=sys.stderr)
+        print(f"text-to-3d-print preflight: {exc}", file=sys.stderr)
         return 2
 
     print(pf.to_json() if args.json else pf.to_text())
     return 1 if pf.refused else 0
 
 
+def _orient_main(argv: list[str]) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(
+        prog="text-to-3d-print orient",
+        description="Measure which way up a part should print.")
+    ap.add_argument("mesh", help="STL (or STEP) file to assess")
+    args = ap.parse_args(argv)
+    from pathlib import Path
+
+    from .orient import advise, advise_step
+
+    path = args.mesh
+    if not Path(path).is_file():
+        print(f"text-to-3d-print orient: no such file: {path}", file=sys.stderr)
+        return 2
+    adv = (advise_step(path) if path.lower().endswith((".step", ".stp"))
+           else advise(path))
+    print(adv.to_text())
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "preflight":
         return _preflight_main(argv[1:])
+    if argv and argv[0] == "orient":
+        return _orient_main(argv[1:])
 
     ap = argparse.ArgumentParser(
         prog="say-it-print-it",
@@ -89,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     prompt = " ".join(args.prompt)
-    workdir = args.outdir or tempfile.mkdtemp(prefix="say-it-print-it-")
+    workdir = args.outdir or tempfile.mkdtemp(prefix="text-to-3d-print-")
 
     result = generate_and_verify(
         prompt,

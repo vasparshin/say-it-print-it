@@ -103,3 +103,22 @@ def test_a_taller_orientation_loses_a_tie():
     advice = advise(p)
     assert advice.best.overhang_area == pytest.approx(0.0, abs=1e-6)
     assert advice.best.height <= advice.as_generated.height
+
+
+def test_the_orient_subcommand_prints_the_table(capsys):
+    """`text-to-3d-print orient part.stl` is what the demo shows, so it must
+    exist and speak the same table advise() produces."""
+    from say_it_print_it.cli import main
+
+    box = trimesh.creation.box(extents=(20, 20, 10))
+    path = as_stl(box, "cli_box")
+    assert main(["orient", str(path)]) == 0
+    out = capsys.readouterr().out
+    assert "orientation" in out and "as generated" in out
+
+
+def test_the_orient_subcommand_reports_a_missing_file(capsys):
+    from say_it_print_it.cli import main
+
+    assert main(["orient", "/nonexistent/part.stl"]) == 2
+    assert "no such file" in capsys.readouterr().err

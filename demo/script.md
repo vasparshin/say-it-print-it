@@ -33,7 +33,7 @@ first ten seconds; every claim on screen is a real capture, nothing mocked.
 | Time | On screen |
 |---|---|
 | 0:00-0:08 | The real winder on the wall — the part this project exists because of |
-| 0:08-0:22 | Terminal: `say-it-print-it "a wall bracket for a 608 bearing"` running live against Zoo's text-to-cad API |
+| 0:08-0:22 | Terminal: `text-to-3d-print "a wall bracket for a 608 bearing"` running live against Zoo's text-to-cad API |
 | 0:22-0:34 | The assay report on the generated part — findings, not booleans |
 | 0:34-0:44 | Orientation table: the winder wheel as-generated vs flipped, flip wins |
 | 0:44-0:54 | Pre-flight against the live H2D: BLOCK — a print is already underway. REFUSED, nothing sent |

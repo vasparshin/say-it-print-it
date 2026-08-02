@@ -1,6 +1,6 @@
 # text-to-3d-print
 
-`say-it-print-it` is the command this project installs.
+Installs the `text-to-3d-print` command (`say-it-print-it` remains as an alias).
 
 **Describe a part out loud. Get a file your printer can actually run.**
 
@@ -107,16 +107,16 @@ pip install -e .
 ## Use
 
 ```bash
-say-it-print-it "a bracket for a 608 bearing"
-say-it-print-it "a 2x4 lego brick" --expect 32x16x9.6
-say-it-print-it "..." --json          # for CI; exit code 1 on any failure
+text-to-3d-print "a bracket for a 608 bearing"
+text-to-3d-print "a 2x4 lego brick" --expect 32x16x9.6
+text-to-3d-print "..." --json          # for CI; exit code 1 on any failure
 ```
 
 And the last gate before a heated machine:
 
 ```bash
 export BAMBU_PRINTER_IP=... BAMBU_PRINTER_ACCESS_CODE=... BAMBU_PRINTER_SERIAL=...
-say-it-print-it preflight sliced.gcode      # exit 1, and nothing sent, on any blocker
+text-to-3d-print preflight sliced.gcode      # exit 1, and nothing sent, on any blocker
 ```
 
 ```

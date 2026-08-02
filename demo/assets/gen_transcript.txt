@@ -1,6 +1,6 @@
-generated: /tmp/say-it-print-it-zphz6gwc/source.step
-kcl:       /tmp/say-it-print-it-zphz6gwc/a_wall_bracket_for_a_608_bearing.kcl
-kcl-assay: /tmp/say-it-print-it-zphz6gwc/source.step
+generated: /tmp/text-to-3d-print-zphz6gwc/source.step
+kcl:       /tmp/text-to-3d-print-zphz6gwc/a_wall_bracket_for_a_608_bearing.kcl
+kcl-assay: /tmp/text-to-3d-print-zphz6gwc/source.step
 ok    solid.count: One connected solid.
       measured: 1 solid
 ok    solid.volume: Positive volume.

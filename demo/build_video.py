@@ -2,7 +2,7 @@
 
 Nothing on screen is mocked: the opening photo is the actual printed
 bead-chain winder on the wall, the generation transcript is a verbatim
-capture of `say-it-print-it "a wall bracket for a 608 bearing"` running
+capture of `text-to-3d-print "a wall bracket for a 608 bearing"` running
 against the live Zoo text-to-cad API, the part render is the STEP that run
 produced, the orientation table is the real winder wheel's, and the
 pre-flight capture shows the gate refusing a live machine that really was
@@ -158,7 +158,7 @@ class Scene:
 
 
 ORIENT_LINES = [
-    "$ python -m say_it_print_it.orient bead_chain_winder_wheel.stl",
+    "$ text-to-3d-print orient bead_chain_winder_wheel.stl",
     "",
     "Which way up:",
     "",
@@ -177,7 +177,7 @@ ORIENT_LINES = [
 def build_scenes(duration: float):
     winder = Image.open(ASSETS / "winder_real.jpg").convert("RGB")
     bracket = Image.open(ASSETS / "generated_bracket_render.png").convert("RGB")
-    gen_lines = ["$ say-it-print-it \"a wall bracket for a 608 bearing\""] + \
+    gen_lines = ["$ text-to-3d-print \"a wall bracket for a 608 bearing\""] + \
         (ASSETS / "gen_transcript.txt").read_text().rstrip().splitlines()
     def wrap_mono(lines: list[str], width: int = 92) -> list[str]:
         out: list[str] = []
@@ -200,7 +200,7 @@ def build_scenes(duration: float):
         return out
 
     pf_lines = wrap_mono(
-        ["$ say-it-print-it preflight bead_chain_winder_wheel.gcode"] +
+        ["$ text-to-3d-print preflight bead_chain_winder_wheel.gcode"] +
         (ASSETS / "preflight_transcript.txt").read_text().rstrip().splitlines())
 
     def scene_opening(t: float) -> Image.Image:
