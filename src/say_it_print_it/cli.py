@@ -1,8 +1,8 @@
 """Command line entry point.
 
-    say-it-print-it "a 2x4 lego brick"
-    say-it-print-it "a bracket for a 608 bearing" --expect 40x40x10
-    say-it-print-it "..." --json          # for CI; exit code 1 on any failure
+    text-to-3d-print "a 2x4 lego brick"
+    text-to-3d-print "a bracket for a 608 bearing" --expect 40x40x10
+    text-to-3d-print "..." --json          # for CI; exit code 1 on any failure
     text-to-3d-print preflight sliced.gcode
     text-to-3d-print orient part.stl
 
@@ -85,7 +85,7 @@ def main(argv: list[str] | None = None) -> int:
         return _orient_main(argv[1:])
 
     ap = argparse.ArgumentParser(
-        prog="say-it-print-it",
+        prog="text-to-3d-print",
         description="Describe a part, get back geometry that has been measured, not trusted.",
     )
     ap.add_argument("prompt", nargs="+", help="natural-language description of the part")
